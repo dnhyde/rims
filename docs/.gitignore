@@ -1,0 +1,47 @@
+# Zensical documentation site
+# Paths are relative to this folder, which is expected to hold zensical.toml.
+
+# -----------------------------------------------------------------------------
+# Zensical
+# -----------------------------------------------------------------------------
+
+# Build output (`zensical build`, default `site_dir`)
+/site/
+
+# Build cache (created next to zensical.toml, cleared by `zensical build --clean`)
+/.cache/
+
+# -----------------------------------------------------------------------------
+# Python
+# -----------------------------------------------------------------------------
+
+# Virtual environments (pip / uv)
+.venv/
+venv/
+
+# Bytecode
+__pycache__/
+*.py[cod]
+
+# -----------------------------------------------------------------------------
+# General
+# -----------------------------------------------------------------------------
+
+# Never ignore placeholder files
+!**/.gitkeep
+
+# Logs, profiles and traces
+*.log
+*.cpuprofile
+trace.json
+
+# Temporary files
+tmp/
+*~
+
+# macOS
+.DS_Store
+
+# Editors
+.idea/
+.vscode/

@@ -1,0 +1,131 @@
+[project]
+site_url = "https://www.example.com/"
+site_name = "Documentation"
+# site_description = "Your project description"
+# site_author = "Your name"
+
+# copyright = "Copyright &copy; 2026 Your name"
+
+repo_url = "https://github.com/dnhyde/rims"
+repo_name = "dnhyde/rims"
+# edit_uri = "edit/main/docs/"
+
+nav = [
+  { "Intro" = ["index.md"] },
+  { "Concepts" = ["concepts/primitives.md", "concepts/store.md", "concepts/state.md", "concepts/derived_values.md", "concepts/actions.md", "concepts/rules.md"] },
+  { "In Depth" = ["in_depth/testing.md", "in_depth/dependency_classes.md", "in_depth/mount_points.md", "in_depth/composing_stores.md"] },
+  { "Extra" = ["cheatsheet.md"] },
+
+]
+
+extra_css = ["stylesheets/extra.css"]
+
+# Rebuild on `zensical serve` when example-app code used in snippets changes.
+# Every path must exist, so add ../ios/... once the iOS app is in.
+watch = ["../android/app/src/main", "../android/app/src/test"]
+# extra_javascript = ["javascripts/extra.js"]
+
+[project.theme]
+# variant = "classic"
+# partials/logo.html shows the light or the dark RIMS icon, following the color scheme
+custom_dir = "overrides"
+# One SVG: the light icon, or the dark one when the system is dark
+favicon = "assets/brand/favicon.svg"
+language = "en"
+features = [
+  "announce.dismiss",
+  # "content.action.edit",
+  # "content.action.view",
+  "content.code.annotate",
+  "content.code.copy",
+  "content.code.select",
+  "content.footnote.tooltips",
+  "content.tabs.link",
+  "content.tooltips",
+  # "header.autohide",
+  # "navigation.expand",
+  "navigation.footer",
+  # "navigation.indexes",
+  "navigation.instant",
+  "navigation.instant.prefetch",
+  # "navigation.instant.progress",
+  "navigation.path",
+  # "navigation.prune",
+  "navigation.sections",
+  # "navigation.tabs",
+  # "navigation.tabs.sticky",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  # "toc.follow",
+  # "toc.integrate",
+]
+
+# logo = "assets/logo.png"
+
+# [project.theme.icon]
+# logo = "lucide/smile"
+
+# [project.theme.font]
+# text = "Inter"
+# code = "Jetbrains Mono"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
+
+# [[project.extra.social]]
+# icon = "fontawesome/brands/github"
+# link = "https://github.com/user/repo"
+
+# [[project.extra.social]]
+# icon = "fontawesome/brands/mastodon"
+# link = "https://fosstodon.org/@user"
+
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+toc.permalink = true
+pymdownx.arithmatex.generic = true
+pymdownx.betterem = {}
+pymdownx.caret = {}
+pymdownx.details = {}
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.line_spans = "__span"
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.keys = {}
+pymdownx.magiclink = {}
+pymdownx.mark = {}
+pymdownx.smartsymbols = {}
+pymdownx.snippets.base_path = [".."]          # repo root: paths start at android/ or ios/
+pymdownx.snippets.check_paths = true          # fail the build on a missing file or region
+pymdownx.snippets.dedent_subsections = true   # strip leading indent from extracted regions
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+pymdownx.blocks.tab.alternate_style = true
+pymdownx.blocks.tab.combine_header_slug = true
+pymdownx.tasklist.custom_checkbox = true
+pymdownx.tilde = {}
+# Jinja macros from docs/main.py, e.g. {{ source("android/...", "region") }}
+"zensical.extensions.macros".on_error_fail = true

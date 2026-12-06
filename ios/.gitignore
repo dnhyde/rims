@@ -1,0 +1,10 @@
+# Xcode user state and build output
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+.build/
+.swiftpm/
+
+# macOS
+.DS_Store

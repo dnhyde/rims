@@ -1,0 +1,6 @@
+{#-
+  RIMS logo: the light and the dark square icon. The theme's palette CSS hides
+  the image whose `#only-light` or `#only-dark` suffix doesn't match the scheme.
+-#}
+<img src="{{ 'assets/brand/rims-icon-light.svg' | url }}#only-light" alt="{{ config.site_name }}">
+<img src="{{ 'assets/brand/rims-icon-dark.svg' | url }}#only-dark" alt="{{ config.site_name }}">

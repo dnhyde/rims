@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # Keep the commit-pinned actions in .github/workflows up to date.
+  # Dependabot bumps both the SHA and the trailing `# vX.Y.Z` comment.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait a week after a release before proposing it, so a compromised
+    # release has time to be detected and pulled before it reaches this repo.
+    cooldown:
+      default-days: 7
+    # Bundle all action updates into a single pull request.
+    groups:
+      github-actions:
+        patterns:
+          - "*"

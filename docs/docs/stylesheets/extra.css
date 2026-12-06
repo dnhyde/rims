@@ -1,0 +1,42 @@
+/* Full-width tables with equal column widths.
+   Usage in Markdown (needs md_in_html):
+
+     <div class="equal-cols" markdown>
+
+     | A | B |
+     | - | - |
+     | … | … |
+
+     </div>
+*/
+
+/* The theme wraps tables in an inline-block that shrinks to the content */
+.md-typeset .equal-cols .md-typeset__table {
+  display: block;
+}
+
+.md-typeset .equal-cols table:not([class]) {
+  display: table;
+  width: 100%;
+  table-layout: fixed; /* columns share the width equally, ignoring content */
+}
+
+/* Long code spans must wrap instead of spilling into the next column */
+.md-typeset .equal-cols td,
+.md-typeset .equal-cols th {
+  overflow-wrap: anywhere;
+}
+
+/* "View on GitHub" link under code included from the example apps (docs/main.py) */
+.md-typeset .snippet-source {
+  margin-top: -0.8em;
+  text-align: right;
+  font-size: 0.7rem;
+}
+
+/* Light and dark RIMS logo (overrides/partials/logo.html), in the header and in the drawer.
+   The theme's #only-dark rule loses to the logo's own `display: block` */
+[data-md-color-scheme="default"] .md-logo img[src$="#only-dark"],
+[data-md-color-scheme="slate"] .md-logo img[src$="#only-light"] {
+  display: none;
+}

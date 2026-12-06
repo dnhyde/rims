@@ -1,16 +1,14 @@
 name: Documentation
 on:
-  # Automatic deploys are disabled until the documentation is ready.
-  # To re-enable them, uncomment the `push` block below.
-  # push:
-  #   branches:
-  #     - master
-  #     - main
-  #   paths:
-  #     - docs/**
-  #     - android/**
-  #     - ios/**
-  #     - .github/workflows/docs.yml
+  push:
+    branches:
+      - master
+      - main
+    paths:
+      - docs/**
+      - android/**
+      - ios/**
+      - .github/workflows/docs.yml
   workflow_dispatch:
 permissions:
   contents: read

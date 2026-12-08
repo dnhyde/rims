@@ -209,4 +209,4 @@ actor TodoRepository {
 The unstructured `Task` has no parent, so cancelling the caller doesn't reach it. `.value` waits for it to finish.
 ///
 
-On Android a cancelled caller stops waiting while the write carries on; on iOS the caller waits for the write to finish. Either way:
+On Android a cancelled caller stops waiting while the write carries on; on iOS the caller waits for the write to finish.  Either way the store decides what to do, the mount point decides how long the store's work may run, and the repository decides what must finish regardless.

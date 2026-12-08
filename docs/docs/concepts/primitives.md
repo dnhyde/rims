@@ -11,7 +11,7 @@ Each RIMS concept maps to one API per platform, one native platform primitive.
     One primitive to rule them both.    
     :fontawesome-brands-android: + :fontawesome-brands-apple:
 
-## Store, State, DerivedValues and Actions
+## Store, State, Derived Values and Actions
 
 `Store`
 : A **store** is a plain class holding observable state, derived values and methods (actions) for one job (your business logic).
@@ -37,7 +37,7 @@ Each RIMS concept maps to one API per platform, one native platform primitive.
 </div>
 
 `Derived values`
-: A **derived vlaue** is a vlaue computed from state each time the value is read.
+: A **derived value** is a value computed from state each time the value is read.
 
 
 <div class="equal-cols" markdown>

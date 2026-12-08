@@ -9,26 +9,26 @@ A ***store*** is a plain class holding observable state, derived values and meth
 
 !!! info
     
-    A RIMS store ***is bound*** to a specific host lifecyle.  
+    A RIMS store ***is bound*** to a specific host lifecycle.  
 
     It differs from [Pinia stores](https://pinia.vuejs.org/getting-started.html#What-is-a-Store-) that aren't bound to the component tree and host global state.
 
-    The difference is intended by design since mobile apps lifecycle can be paused at any time (on Android even re-created on screen rotations).
+    The difference is intended by design since a mobile app's lifecycle can be paused at any time (on Android even re-created on screen rotations).
 
 
 ## Store mount point
 
-A store exposes state readable by any component in the component's sub-tree. Any component that has access to the "context" of the component hosting the store. The host's `local composition` on Anroid and the host's `environment` on iOS. The term context is inspired by frontend "context" [Vue](https://vuejs.org/guide/components/provide-inject.html) | [React](https://react.dev/learn/passing-data-deeply-with-context).
+A store exposes state readable by any component in the component's sub-tree. Any component that has access to the "context" of the component hosting the store. The host's `local composition` on Android and the host's `environment` on iOS. The term context is inspired by frontend "context" [Vue](https://vuejs.org/guide/components/provide-inject.html) | [React](https://react.dev/learn/passing-data-deeply-with-context).
 
 A store can be mounted at several layers of the component tree:
 
- * **root/app scoped**: the store and its state is accessible throughout the entire app lifetime - usually global state.
- * **navigation scoped**: the store and its state is accessible from any component belonging to that navigation flow. Typically a [NavBackStack](https://developer.android.com/guide/navigation/navigation-3/basics) on Android and a [NavigationStack](https://developer.apple.com/documentation/swiftui/navigationstack) on iOS.
- * **screen scoped**: the store and its state is accessible from any component belonging to that screen. This can be a [StateHolder](https://developer.android.com/topic/architecture/ui-layer/stateholders) or a [ViewModel](https://developer.android.com/topic/architecture/ui-layer/stateholders#viewmodel-as) on Android and an [observalbe data model object](developer.apple.com/documentation/swiftui/managing-model-data-in-your-app) on iOS.
- * **component scoped**: the store and its state is accessible from the single component that hosts it. Typically a [hoisted state](https://developer.android.com/develop/ui/compose/state-hoisting) or a lean a [StateHolder](https://developer.android.com/topic/architecture/ui-layer/stateholders) on Android and an [an observable state passed to subviews](https://developer.apple.com/documentation/swiftui/state()#Share-observable-state-objects-with-subviews) on iOS. It may be an overkill to create a store for a single component usually it's better to hoist the state when possible.
+ * **root/app scoped**: the store and its state are accessible throughout the entire app lifetime - usually global state.
+ * **navigation scoped**: the store and its state are accessible from any component belonging to that navigation flow. Typically a [NavBackStack](https://developer.android.com/guide/navigation/navigation-3/basics) on Android and a [NavigationStack](https://developer.apple.com/documentation/swiftui/navigationstack) on iOS.
+ * **screen scoped**: the store and its state are accessible from any component belonging to that screen. This can be a [StateHolder](https://developer.android.com/topic/architecture/ui-layer/stateholders) or a [ViewModel](https://developer.android.com/topic/architecture/ui-layer/stateholders#viewmodel-as) on Android and an [observable data model object](https://developer.apple.com/documentation/swiftui/managing-model-data-in-your-app) on iOS.
+ * **component scoped**: the store and its state are accessible from the single component that hosts it. Typically a [hoisted state](https://developer.android.com/develop/ui/compose/state-hoisting) or a lean [StateHolder](https://developer.android.com/topic/architecture/ui-layer/stateholders) on Android and an [observable state passed to subviews](https://developer.apple.com/documentation/swiftui/state()#Share-observable-state-objects-with-subviews) on iOS. It may be overkill to create a store for a single component: usually it's better to hoist the state when possible.
 
 
-Since the store is mounted at a specific depth in the component tree the store state must be designed to accomdate the entire component sub-tree hierarchy. 
+Since the store is mounted at a specific depth in the component tree the store state must be designed to accommodate the entire component sub-tree hierarchy. 
 
 Read it from the outside in: the app scope outlives every flow, a flow outlives its screens, and a screen outlives its components. Each scope also bounds the work started in it: on Android Compose cancels the `LaunchedEffect` that calls the store, and on iOS SwiftUI cancels the `.task` that awaits it.
 
@@ -40,7 +40,7 @@ Read it from the outside in: the app scope outlives every flow, a flow outlives 
 ## Define the store
 
 Create a plain class that takes as constructor parameters the store dependencies. 
-The snippets below are from an example "todo" app that are relatively in the "android" and "ios" folder of the docs.
+The snippets below are from an example "todo" app, whose sources are in the "android" and "ios" folders of the repository.
 
 The `TodoStore` exposes as state a `todoList`, views that read it will redraw when its value changes. 
 
@@ -125,11 +125,11 @@ Mount it above `NavDisplay`, so every screen in the navigation flow can read it:
 ```
 {{ source("android/app/src/main/java/io/rims/rimsexample/MainActivity.kt", "mount") }}
 
-`retain` is necessary: Compose runs the code in `setContent { … }` again on every recomposition and throws away the whole composition when the Activity is recreated. `retain` keeps the same `TodoStore alive` through both. See the retain [lifespan](https://developer.android.com/develop/ui/compose/state-lifespans#choose-correct).
+`retain` is necessary: Compose runs the code in `setContent { … }` again on every recomposition and throws away the whole composition when the Activity is recreated. `retain` keeps the same `TodoStore` alive through both. See the retain [lifespan](https://developer.android.com/develop/ui/compose/state-lifespans#choose-correct).
 
 !!! quote
 
-    For advanced users designing custom app architecture patterns outside of the Modern Android app architecture recommendations: retain can also be used to build an in-house "ViewModel-like" API. Although support for coroutines and saved-state is not offered out-of-the-box, retain can serve as the building block for the lifecycle of such ViewModel-look-alikes with these features built on top. The specifics of how to design such a component are outside the scope of this guide. ***That is RIMS specifics.***
+    For advanced users designing custom app architecture patterns outside of the Modern Android app architecture recommendations: retain can also be used to build an in-house "ViewModel-like" API. Although support for coroutines and saved-state is not offered out-of-the-box, retain can serve as the building block for the lifecycle of such ViewModel-look-alikes with these features built on top. The specifics of how to design such a component are outside the scope of this guide. ***Those specifics are the scope of RIMS.***
 
 ///
 
@@ -153,7 +153,7 @@ The example writes the mount inline in the host. The same three steps can also m
 
 /// tab | Android Kotlin
 
-Read it from any component below the mount point (any component in navigation flow):
+Read it from any component below the mount point (any component in the navigation flow):
 
 ```kotlin title="screens/Home.kt"
 --8<-- "android/app/src/main/java/io/rims/rimsexample/screens/Home.kt:read"
@@ -178,11 +178,11 @@ Read it from any view below the mount point (any view in the navigation flow):
 
 The code snippets read very much alike, still, there are platform specific behaviors worth mentioning:
 
-* [x] **CouroutineScope VS Tasks**: on Android the `LaunchedEffect` or the `rememberCoroutineScope` in `TodoDetail` to clone a todo item will cancel if the `TodoDetail` composable exits the composition (back press, orientation change, ...). On iOS going back mid-clone still saves the todo: a `Task` started from a button isn't cancelled when the screen closes, unlike `rememberCoroutineScope` and Swift cancellation only stops code that checks for it.  
+* [x] **CoroutineScope VS Tasks**: on Android the `LaunchedEffect` or the `rememberCoroutineScope` in `TodoDetail` to clone a todo item will cancel if the `TodoDetail` composable exits the composition (back press, orientation change, ...). On iOS going back mid-clone still saves the todo: a `Task` started from a button isn't cancelled when the screen closes, unlike `rememberCoroutineScope` and Swift cancellation only stops code that checks for it.  
   
-    To mimick the same iOS behavior we can swap context of the coroutine scope `withContext(NonCancellable)`. The save finishes on its own. The two platforms match without an extra primitive.  
+    To mimic the same iOS behavior we can swap context of the coroutine scope `withContext(NonCancellable)`. The save finishes on its own. The two platforms match without an extra primitive.  
 
-    Use it only for short saves. Code inside `NonCancellable` can't be cancelled. For writes that must happen even if the app is killed or offline have a save locally first and sync in the background - [Android Workmanager](https://developer.android.com/develop/background-work/background-tasks/persistent/getting-started) | [iOS Backgorung Tasks](https://developer.apple.com/documentation/backgroundtasks/performing-long-running-tasks-on-ios-and-ipados).
+    Use it only for short saves. Code inside `NonCancellable` can't be cancelled. For writes that must happen even if the app is killed or offline, save locally first and sync in the background - [Android WorkManager](https://developer.android.com/develop/background-work/background-tasks/persistent/getting-started) | [iOS Background Tasks](https://developer.apple.com/documentation/backgroundtasks/performing-long-running-tasks-on-ios-and-ipados).
 
 * [x] **NavBackStack VS NavigationStack**: SwiftUI keeps covered screens alive inside a `NavigationStack`; Navigation 3 on Android stops composing them. Screen stores on Android therefore need one extra piece: an entry decorator that keeps each back-stack entry's retained values until that entry is popped.
 

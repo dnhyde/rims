@@ -2,6 +2,7 @@ package io.rims.rimsexample.store
 
 import io.rims.rimsexample.di.MockTodoDao
 import io.rims.rimsexample.di.MockTodoDao.Companion.MOCK_TODO
+import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
@@ -102,10 +103,31 @@ class TodoStoreTest {
     }
     // --8<-- [end:test-add-todo-cancelled]
 
+    // --8<-- [start:test-failed]
+    @Test
+    fun observe_failed_reportsTheError() = runTest {
+        val failure = IOException("disk full")
+        val failingStore = TodoStore(MockTodoDao(failure))
+
+        failingStore.observe()                         // returns once the DAO throws
+        assertEquals(Loadable.Failed(TodoError.Unknown(failure.toString())), failingStore.todoList)
+    }
+
+    @Test
+    fun addTodo_failed_reportsTheError() = runTest {
+        val failure = IOException("disk full")
+        val failingStore = TodoStore(MockTodoDao(failure))
+
+        failingStore.addTodo(todo)
+        assertEquals(Loadable.Failed(TodoError.Unknown(failure.toString())), failingStore.todoList)
+        assertFalse(failingStore.isAddingTodo(todo.id))
+    }
+    // --8<-- [end:test-failed]
+
     // --8<-- [start:test-derived]
     @Test
     fun getTodo_failsUntilTheListLoads() {
-        assertEquals(Loadable.Failed("Cannot find todo in list."), todoStore.getTodo(todo.id))
+        assertEquals(Loadable.Failed(TodoError.ListNotLoaded), todoStore.getTodo(todo.id))
     }
 
     @Test

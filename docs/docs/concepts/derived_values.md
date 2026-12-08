@@ -148,7 +148,7 @@ The redraw that costs something, the leaf's, is skipped on both platforms. Andro
 
 ### Where `derivedStateOf` is still allowed
 
-It never appears in a store or in a store method's return type. Some uses remain in composables. Both are Android-only and leave the store's API unchanged.
+It never appears in a store or in a store method's return type. An Android-only use allowed in compose that leaves the store's API unchanged is the following one:
 
 Component state
 : A value derived from state the component owns, such as a scroll position. No store is involved:
@@ -157,4 +157,4 @@ Component state
 val showToTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
 ```
 
-See android docs on [`derivedStateOf`](https://developer.android.com/develop/ui/compose/side-effects#derivedstateof) for correct usage.
+See the Android docs on [`derivedStateOf`](https://developer.android.com/develop/ui/compose/side-effects#derivedstateof) for correct usage.

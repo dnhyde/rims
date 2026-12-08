@@ -95,7 +95,7 @@ A long-running method therefore keeps the state it already has, and resets busy 
 
 !!! warning
 
-    Handle cancellation before any other error. `observe()` catches `CancellationException` and rethrows it in Kotlin, and catches `CancellationError` and returns in Swift, before its generic `catch`. Without that, every rotation or covered screen would turn `todoList` into `Failed`.
+    Handle cancellation before any other error. `observe()` and `addTodo()` catch `CancellationException` and rethrow it in Kotlin, and catch `CancellationError` and return in Swift, before their generic `catch`. Without that, every rotation or covered screen would turn `todoList` into `Failed`, and a clone cancelled by going back would show as failed.
 
 ### Release listeners through cancellation
 
@@ -155,6 +155,8 @@ The button launches the call on the view's own scope, from `rememberCoroutineSco
 SwiftUI buttons can't await, so the button wraps a single store call in `Task { }`. That task lives in the view, is never stored and never loops, so it ends on its own: it is the only unstructured task a view should create. Nothing cancels it when the screen disappears.
 ///
 
+An action started from a button handles its own failures. An error that escaped it would crash the Android app, because nothing catches what the button's coroutine throws, and would be lost on iOS, because the button's `Task` drops it. So `addTodo` catches the error and reports it the way `observe()` does, as a `Failed` `todoList` holding a `TodoError`, so the views react to it through the `Loadable` they already read. `observe()` puts the list back on the DAO's next emission.
+
 The two platforms differ here: going back in the middle of a clone cancels it on Android and lets it finish on iOS (see **CoroutineScope VS Tasks** in [Platform specific behaviors](store.md#platform-specific-behaviors)). Keep the part that must complete in the repository, so both platforms agree (see [Work that must outlive the screen](#work-that-must-outlive-the-screen)).
 
 When an action should stop with the screen, such as a refresh, drive it on iOS through state and `.task(id:)`, so SwiftUI owns it. A refresh from the backend, once the todos sync with one, would look like this:
@@ -209,4 +211,4 @@ actor TodoRepository {
 The unstructured `Task` has no parent, so cancelling the caller doesn't reach it. `.value` waits for it to finish.
 ///
 
-On Android a cancelled caller stops waiting while the write carries on; on iOS the caller waits for the write to finish. Either way:
+On Android a cancelled caller stops waiting while the write carries on; on iOS the caller waits for the write to finish.  Either way the store decides what to do, the mount point decides how long the store's work may run, and the repository decides what must finish regardless.

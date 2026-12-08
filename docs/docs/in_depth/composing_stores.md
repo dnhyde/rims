@@ -203,6 +203,10 @@ suspend fun addTodo(todoItem: TodoItem) {
     addingTodoIds = addingTodoIds + todoItem.id
     try {
         todoRepo.createTodo(todoItem, ownerId = owner.id)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        todoList = Loadable.Failed(TodoError.Unknown(e.toString()))
     } finally {
         addingTodoIds = addingTodoIds - todoItem.id
     }
@@ -218,7 +222,13 @@ func addTodo(_ todoItem: TodoItem) async {
     guard let owner = session.user else { return }    // read when the action runs
     addingTodoIds.insert(todoItem.id)
     defer { addingTodoIds.remove(todoItem.id) }
-    try? await todoRepo.createTodo(todoItem, ownerId: owner.id)
+    do {
+        try await todoRepo.createTodo(todoItem, ownerId: owner.id)
+    } catch is CancellationError {
+        // cancelled: not a failure
+    } catch {
+        todoList = .failed(.unknown(description: String(describing: error)))
+    }
 }
 ```
 ///

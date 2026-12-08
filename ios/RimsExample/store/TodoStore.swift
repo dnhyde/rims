@@ -6,23 +6,22 @@ enum Loadable<Value> {
     case notLoaded
     case loading
     case loaded(Value)
-    case failed(message: String?, error: (any Error)? = nil)
+    case failed(TodoError)
 
     var isLoaded: Bool {
         if case .loaded = self { true } else { false }
     }
 }
 
-/// Swift errors aren't `Equatable`, so two failures are equal when their messages match.
-extension Loadable: Equatable where Value: Equatable {
-    static func == (lhs: Self, rhs: Self) -> Bool {
-        switch (lhs, rhs) {
-        case (.notLoaded, .notLoaded), (.loading, .loading): true
-        case let (.loaded(left), .loaded(right)): left == right
-        case let (.failed(left, _), .failed(right, _)): left == right
-        default: false
-        }
-    }
+/// Lets two `Loadable` values be compared with `==` (the tests do) when their `Value` can be compared.
+/// The body is empty because the compiler writes `==`: every associated value, `TodoError` included, is `Equatable`.
+extension Loadable: Equatable where Value: Equatable {}
+
+/// What went wrong, as cases a view can tell apart. A real app adds one per failure it reports differently, such as offline.
+enum TodoError: Equatable {
+    case listNotLoaded
+    /// A data-layer error with no case of its own, described for logging
+    case unknown(description: String)
 }
 // --8<-- [end:loadable]
 
@@ -54,7 +53,7 @@ final class TodoStore {
     {
         switch todoList {
         case .loaded(let todos): .loaded(todos.first(where: { $0.id == id }))
-        default: .failed(message: "Cannot find todo in list.")
+        default: .failed(.listNotLoaded)
         }
     }
 
@@ -79,8 +78,8 @@ final class TodoStore {
         } catch is CancellationError {
             // Cancelled because the host left: return without reporting a failure, so todoList keeps its last value
         } catch {
-            // For now a generic error - in a real application use typed errors and bubble them up
-            todoList = .failed(message: "Cannot load from dao.", error: error)
+            // A real app maps each data-layer error to its own TodoError case, such as offline
+            todoList = .failed(.unknown(description: String(describing: error)))
         }
     }
     // --8<-- [end:observe]
@@ -90,9 +89,14 @@ final class TodoStore {
         addingTodoIds.insert(todoItem.id)
         // Runs on success, failure and cancellation, so the loader never gets stuck
         defer { addingTodoIds.remove(todoItem.id) }
-        // A Task drops what it throws, so the store handles the failure, not the view. For now it is ignored:
-        // in a real application expose it as state (like todoList's .failed) so the view can report it
-        try? await todoItemDao.createTodo(todoItem)
+        do {
+            try await todoItemDao.createTodo(todoItem)
+        } catch is CancellationError {
+            // Cancelled: not a failure to report
+        } catch {
+            // A Task drops what it throws, so the store reports the failure through todoList, like observe() does
+            todoList = .failed(.unknown(description: String(describing: error)))
+        }
     }
     // --8<-- [end:add-todo]
 }

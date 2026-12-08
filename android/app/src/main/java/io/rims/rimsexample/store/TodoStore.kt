@@ -16,7 +16,16 @@ sealed interface Loadable<out T> {
     data object NotLoaded : Loadable<Nothing>
     data object Loading : Loadable<Nothing>
     data class Loaded<T>(val value: T) : Loadable<T>
-    data class Failed(val message: String?, val error: Throwable? = null) : Loadable<Nothing>
+    data class Failed(val error: TodoError) : Loadable<Nothing>
+}
+
+/**
+ * What went wrong, as cases a view can tell apart. A real app adds one per failure it reports differently, such as offline.
+ */
+sealed interface TodoError {
+    data object ListNotLoaded : TodoError
+    /** A data-layer error with no case of its own, described for logging */
+    data class Unknown(val description: String) : TodoError
 }
 // --8<-- [end:loadable]
 
@@ -42,7 +51,7 @@ class TodoStore(private val todoItemDao: MockTodoDao) {
     {
         return when (val todos = todoList) {
             is Loadable.Loaded -> Loadable.Loaded(todos.value.find { it.id == id })
-            else -> Loadable.Failed("Cannot find todo in list.")
+            else -> Loadable.Failed(TodoError.ListNotLoaded)
         }
     }
 
@@ -68,8 +77,8 @@ class TodoStore(private val todoItemDao: MockTodoDao) {
             // Cancelled because the host left (e.g. rotation): rethrow so todoList keeps its last value
             throw e
         } catch (e: Exception) {
-            // For now generic exception - in real application use Result monad and bubble up errors
-            todoList = Loadable.Failed("Cannot load from dao.", e)
+            // A real app maps each data-layer error to its own TodoError case, such as offline
+            todoList = Loadable.Failed(TodoError.Unknown(e.toString()))
         }
     }
     // --8<-- [end:observe]
@@ -79,6 +88,12 @@ class TodoStore(private val todoItemDao: MockTodoDao) {
         addingTodoIds = addingTodoIds + todoItem.id
         try {
             todoItemDao.createTodo(todoItem)
+        } catch (e: CancellationException) {
+            // Cancelled: rethrow, it is not a failure to report
+            throw e
+        } catch (e: Exception) {
+            // An exception that escaped the button's coroutine would crash the app, so the store reports the failure through todoList, like observe() does
+            todoList = Loadable.Failed(TodoError.Unknown(e.toString()))
         } finally {
             // Runs on success, failure and cancellation, so the loader never gets stuck
             addingTodoIds = addingTodoIds - todoItem.id

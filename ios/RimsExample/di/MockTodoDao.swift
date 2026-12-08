@@ -15,14 +15,22 @@ actor MockTodoDao {
 
     private var todoList: [TodoItem] = MockTodoDao.mockTodos
 
+    /// Thrown by every call after its latency, so a test can simulate a database that fails
+    private let failure: (any Error)?
+
     /// One continuation per running `observeAllTodos()` stream
     private var observers: [AsyncStream<[TodoItem]>.Continuation] = []
+
+    init(failure: (any Error)? = nil) {
+        self.failure = failure
+    }
 
     /// Simulates a database observation, like a Room `Flow` on Android: the stream yields the full list
     /// right away and again every time the data changes. It never finishes on its own.
     func observeAllTodos() async throws -> AsyncStream<[TodoItem]> {
         // simulate huge db latency
         try await Task.sleep(for: .seconds(1))
+        if let failure { throw failure }
         let (stream, observer) = AsyncStream.makeStream(of: [TodoItem].self, bufferingPolicy: .bufferingNewest(1))
         observer.yield(todoList)
         observers.append(observer)
@@ -31,12 +39,14 @@ actor MockTodoDao {
 
     func createTodo(_ todoItem: TodoItem) async throws {
         try await Task.sleep(for: .seconds(1))
+        if let failure { throw failure }
         todoList.append(todoItem)
         notifyObservers()
     }
 
     func deleteTodo(_ todoItem: TodoItem) async throws {
         try await Task.sleep(for: .seconds(1))
+        if let failure { throw failure }
         if let index = todoList.firstIndex(of: todoItem) {
             todoList.remove(at: index)
         }

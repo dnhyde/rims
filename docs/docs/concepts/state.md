@@ -74,6 +74,12 @@ The enum is `Equatable` whenever its value is. Swift errors aren't `Equatable`, 
 
 `Loadable` is declared once and reused by every store: `TodoStore.todoList` is a `Loadable<List<TodoItem>>`, and `getTodo(id)` derives a `Loadable<TodoItem?>` from it (see [Derived values](derived_values.md)).
 
+!!! info
+
+    The example stores a failure as a message plus the raw error, kept for logging. A real app stores a ***typed error*** instead: a Swift enum or a Kotlin sealed type with cases such as not found, offline or unknown. The view branches on the case, for example to offer a retry when offline, and builds the localized text from it, so the store no longer writes the message.
+
+    The data layer can keep throwing plain errors: the store's `catch` maps them into the typed error. With an `Equatable` error in Swift and `data` cases in Kotlin, failures compare by content on both platforms, and the Swift `Loadable` no longer needs its hand-written `==`.
+
 
 ## Group fields that change together
 

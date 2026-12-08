@@ -235,6 +235,28 @@ Second, a cancelled action leaves no busy flag behind, because the store resets 
 The clone button's `Task` isn't cancelled when the screen closes, but the same `defer` covers a failed save and a call made from `.task(id:)`.
 ///
 
+### Failures
+
+`MockTodoDao` takes a `failure` that every call throws after its latency, so a test can build a store whose data source fails. `TodoError` compares by content on both platforms, so each test compares the whole value it expects:
+
+/// tab | Android Kotlin
+
+```kotlin title="store/TodoStoreTest.kt"
+--8<-- "android/app/src/test/java/io/rims/rimsexample/store/TodoStoreTest.kt:test-failed"
+```
+{{ source("android/app/src/test/java/io/rims/rimsexample/store/TodoStoreTest.kt", "test-failed") }}
+///
+
+/// tab | iOS Swift
+
+```swift title="RimsExampleTests/TodoStoreTests.swift"
+--8<-- "ios/RimsExampleTests/TodoStoreTests.swift:test-failed"
+```
+{{ source("ios/RimsExampleTests/TodoStoreTests.swift", "test-failed") }}
+
+`DiskFull` is an empty `Error` struct declared in the test target.
+///
+
 ### Derived values
 
 A derived value is a plain function of state (see [Derived values](../concepts/derived_values.md)), so the test brings the store into a state and calls it. Pinia tests can overwrite a getter (`counter.double = 3`). A RIMS derived value can't be written and needs no mock: the fake provides its inputs.
@@ -257,7 +279,6 @@ A derived value is a plain function of state (see [Derived values](../concepts/d
 
 ### Cases `TodoStore` doesn't have
 
-- **A data source that fails.** `MockTodoDao` never fails, so the example has no test for `Failed`. Give the fake a way to fail, such as an error passed to its constructor that `observeAllTodos()` throws, then compare the whole `Failed` value. On Android the expected value needs the same exception instance; on iOS `==` compares the message only (see **data class VS Equatable** in [Platform specific behaviors](../concepts/store.md#platform-specific-behaviors)).
 - **A store that takes a dispatcher (Android).** Pass `StandardTestDispatcher(testScheduler)` for the constructor parameter, so the work it moves with `withContext` runs on the test's virtual time.
 - **A store that uses `snapshotFlow` (Android).** Nothing applies global snapshot writes in a JVM test. Call `Snapshot.sendApplyNotifications()` after writing, or write inside `Snapshot.withMutableSnapshot { }`.
 - **A store that uses `Observations` (iOS).** It delivers the latest value at a suspension point and doesn't skip equal values, so wait for the state the test expects, never for a number of emissions.
@@ -275,10 +296,10 @@ Both suites cover the same cases, one for one, so comparing the two lists is a q
 | Later changes are followed | `observe_followsNewTodos` | `observeFollowsNewTodos` |
 | Restarted: the loaded state is kept | `observe_restarted_keepsTheTodos` | `observeRestartedKeepsTheTodos` |
 | Cancelled: no busy flag left behind | `addTodo_cancelled_clearsTheFlag` | `addTodoCancelledClearsTheFlag` |
+| A failed load | `observe_failed_reportsTheError` | `observeFailedReportsTheError` |
+| A failed action reports its error | `addTodo_failed_reportsTheError` | `addTodoFailedReportsTheError` |
 | A derived value before loading | `getTodo_failsUntilTheListLoads` | `getTodoFailsUntilTheListLoads` |
 | A derived value, found and missing | `getTodo_readsTheLoadedList` | `getTodoReadsTheLoadedList` |
-
-A store whose data source can fail adds a test for the failed state.
 
 
 ## Unit testing components

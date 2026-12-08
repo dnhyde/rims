@@ -59,7 +59,7 @@ A value that arrives asynchronously is a `Loadable<T>`: not loaded, loading, loa
 ```
 {{ source("android/app/src/main/java/io/rims/rimsexample/store/TodoStore.kt", "loadable") }}
 
-Each case is a `data object` or a `data class`, so two `Loadable` values compare by content.
+Each case is a `data object` or a `data class`, and so is each `TodoError` case, so two `Loadable` values compare by content, failures included.
 ///
 
 /// tab | iOS Swift
@@ -69,16 +69,16 @@ Each case is a `data object` or a `data class`, so two `Loadable` values compare
 ```
 {{ source("ios/RimsExample/store/TodoStore.swift", "loadable") }}
 
-The enum is `Equatable` whenever its value is. Swift errors aren't `Equatable`, so `==` compares failures by message only: see **data class VS Equatable** in [Platform specific behaviors](store.md#platform-specific-behaviors).
+The enum is `Equatable` whenever its value is. `TodoError` is `Equatable` too, so the compiler writes `==` and two `Loadable` values compare by content, failures included.
 ///
 
 `Loadable` is declared once and reused by every store: `TodoStore.todoList` is a `Loadable<List<TodoItem>>`, and `getTodo(id)` derives a `Loadable<TodoItem?>` from it (see [Derived values](derived_values.md)).
 
 !!! info
 
-    The example stores a failure as a message plus the raw error, kept for logging. A real app stores a ***typed error*** instead: a Swift enum or a Kotlin sealed type with cases such as not found, offline or unknown. The view branches on the case, for example to offer a retry when offline, and builds the localized text from it, so the store no longer writes the message.
+    `Failed` holds a ***typed error***, a `TodoError`, instead of a message. The view branches on the case and picks its own text, so the store writes no wording and the text can be localized. The example has two cases: `ListNotLoaded` for `getTodo(id)` before the list loads, and `Unknown` for any data-layer error, with its description kept for logging. A real app adds a case for each failure the view treats differently, such as offline to offer a retry.
 
-    The data layer can keep throwing plain errors: the store's `catch` maps them into the typed error. With an `Equatable` error in Swift and `data` cases in Kotlin, failures compare by content on both platforms, and the Swift `Loadable` no longer needs its hand-written `==`.
+    The data layer keeps throwing plain errors: the store's `catch` maps them into a `TodoError`. `TodoError` is the app's one error type, so `Loadable` keeps a single type parameter. An app whose stores fail in unrelated ways can give `Loadable` a second type parameter for its error.
 
 
 ## Group fields that change together

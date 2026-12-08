@@ -84,9 +84,28 @@ struct TodoStoreTests {
     }
     // --8<-- [end:test-add-todo-cancelled]
 
+    // --8<-- [start:test-failed]
+    @Test func observeFailedReportsTheError() async {
+        let failure = DiskFull()
+        let failingStore = TodoStore(todoItemDao: MockTodoDao(failure: failure))
+
+        await failingStore.observe()                      // returns once the DAO throws
+        #expect(failingStore.todoList == .failed(.unknown(description: String(describing: failure))))
+    }
+
+    @Test func addTodoFailedReportsTheError() async {
+        let failure = DiskFull()
+        let failingStore = TodoStore(todoItemDao: MockTodoDao(failure: failure))
+
+        await failingStore.addTodo(todo)
+        #expect(failingStore.todoList == .failed(.unknown(description: String(describing: failure))))
+        #expect(!failingStore.isAddingTodo(id: todo.id))
+    }
+    // --8<-- [end:test-failed]
+
     // --8<-- [start:test-derived]
     @Test func getTodoFailsUntilTheListLoads() {
-        #expect(todoStore.getTodo(id: todo.id) == .failed(message: "Cannot find todo in list."))
+        #expect(todoStore.getTodo(id: todo.id) == .failed(.listNotLoaded))
     }
 
     @Test func getTodoReadsTheLoadedList() async throws {
@@ -99,6 +118,9 @@ struct TodoStoreTests {
     }
     // --8<-- [end:test-derived]
 }
+
+/// The error a failing fake throws
+struct DiskFull: Error {}
 
 // --8<-- [start:wait-until]
 /// Suspends until `condition` holds or `timeout` passes, checking every 10 ms: the twin of `runCurrent()` and

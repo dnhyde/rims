@@ -190,8 +190,6 @@ The code snippets read very much alike, still, there are platform specific behav
 
 * [x] **One view VS two views**: on Android one composable reads the DAO and mounts the store. On iOS the mount takes two views: `MainView` reads the DAO from `AppDependency` and passes it to `TodoNavigation`, which creates and provides the store. SwiftUI forces the split, because a `@State` value can't start from `@Environment` in the same view. See [Why iOS needs two views](../in_depth/mount_points.md#why-ios-needs-two-views).
 
-* [x] **data class VS Equatable**: Swift errors aren't `Equatable`, so the Swift `Loadable` implements `==` by hand and compares failures by message only. The Kotlin `Loadable.Failed` is a `data class` and also compares its `Throwable`, which equals only itself. Failures without an error compare the same on both platforms. With an error, an Android test needs the same exception instance, while iOS ignores the error.
-
 * [x] **Android-only pieces**: three parts of the Android example have no iOS counterpart, by design:
 
     - `appScope`, the process-long `CoroutineScope` in `AppDependency`. A Swift `Task { }` already outlives the view that starts it.

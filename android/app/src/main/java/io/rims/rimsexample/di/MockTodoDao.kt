@@ -18,8 +18,10 @@ data class TodoItem(
  * Typical functions you may find in a data access object interface.
  *
  * Each instance keeps its own list, like a fresh database, so the app, previews and every test start from [MOCK_TODO].
+ *
+ * @param failure thrown by every call after its latency, so a test can simulate a database that fails
  */
-class MockTodoDao {
+class MockTodoDao(private val failure: Exception? = null) {
 
     private val todoList = MutableStateFlow(MOCK_TODO)
 
@@ -29,16 +31,19 @@ class MockTodoDao {
     suspend fun observeAllTodos(): Flow<List<TodoItem>> {
         // simulate huge db latency
         delay(1000L)
+        failure?.let { throw it }
         return todoList
     }
 
     suspend fun createTodo(todoItem: TodoItem) {
         delay(1000L)
+        failure?.let { throw it }
         todoList.value += todoItem
     }
 
     suspend fun deleteTodo(todoItem: TodoItem) {
         delay(1000L)
+        failure?.let { throw it }
         todoList.value -= todoItem
     }
 

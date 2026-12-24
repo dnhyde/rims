@@ -29,6 +29,7 @@ A test takes care of three things, the same way on both platforms:
 | Store logic: state, derived values, actions, restarts | JVM unit test in `app/src/test` | Swift Testing in `RimsExampleTests` | Most of the suite |
 | Leaf components | Preview, or a Compose UI test that passes values | `#Preview` that passes values | Where rendering has branches |
 | Screen boundaries | Compose UI test with the store mounted on a fake | `#Preview` with the store mounted on a fake | A few |
+| The mount, in a provider | Compose UI test of the provider | Swift Testing, with the provider in a `UIHostingController` | Two per provider |
 | Whole flows | Compose UI test of the Activity | XCUITest | A few |
 | A real data source | Instrumented test on an in-memory Room database | Unit test on an in-memory database | One per promise a fake copies |
 
@@ -353,7 +354,7 @@ class TodoDetailContentTest {
 ```
 {{ source("ios/RimsExample/screens/TodoDetail.swift", "leaf-preview") }}
 
-SwiftUI has no first-party way to render a single view in a unit test, the job the Compose test rule does on Android. Previews take its place.
+SwiftUI has no first-party way to find or tap what a view renders in a unit test, the job the Compose test rule does on Android. Previews take its place. A `UIHostingController` can still put a view on screen, which is enough to test [a provider](#providers): that test checks the store, not what is drawn.
 ///
 
 ### Boundaries
@@ -408,6 +409,40 @@ The preview does the three steps of a mount point: it builds the store on a fake
     When the app and its tests or previews write the same mount, extract it into a provider (see [Ways to mount stores](mount_points.md#as-a-provider)). The three steps then travel together, and no test can provide a store and forget to run its work.
 
 
+### Providers
+
+A store test plays the host, so it can't notice a host that forgets one of the three steps. When the mount lives in a [provider](mount_points.md#as-a-provider), a test can mount the real one and only read the store from the tree, as a boundary does. Two tests cover the three steps:
+
+| Case | Kotlin, in `TodoStoreProviderTest` | Swift, in `TodoStoreProviderTests` | Fails when |
+| --- | --- | --- | --- |
+| The provided store loads | `provider_runsTheStoreItProvides` | `providerRunsTheStoreItProvides` | The provider doesn't run `observe()`, or doesn't provide the store |
+| The host is rebuilt: the store is kept | `provider_keepsTheStore` | `providerKeepsTheStore` | The provider doesn't create the store in `retain` or `@State` |
+
+/// tab | Android Kotlin
+
+```kotlin title="store/TodoStoreProviderTest.kt"
+--8<-- "android/app/src/androidTest/java/io/rims/rimsexample/store/TodoStoreProviderTest.kt:test-provider"
+
+--8<-- "android/app/src/androidTest/java/io/rims/rimsexample/store/TodoStoreProviderTest.kt:test-provider-mount"
+```
+{{ source("android/app/src/androidTest/java/io/rims/rimsexample/store/TodoStoreProviderTest.kt", "test-provider", "test-provider-mount") }}
+
+`recreate()` rebuilds the Activity as a rotation does, so the second test also fails when the provider uses `remember` instead of `retain`. This is a Compose UI test: it lives in `app/src/androidTest` and needs an emulator or a device.
+///
+
+/// tab | iOS Swift
+
+```swift title="RimsExampleTests/TodoStoreProviderTests.swift"
+--8<-- "ios/RimsExampleTests/TodoStoreProviderTests.swift:test-provider"
+
+--8<-- "ios/RimsExampleTests/TodoStoreProviderTests.swift:test-provider-mount"
+```
+{{ source("ios/RimsExampleTests/TodoStoreProviderTests.swift", "test-provider", "test-provider-mount") }}
+
+`host(redraw:)` wraps a small view in `TodoStoreProvider`. That view reads the store from the environment and records it in `reading`. iOS doesn't rebuild the host on rotation, so the second test redraws it instead: SwiftUI runs the provider's `init` again, which [builds another store](mount_points.md#why-ios-needs-two-views), and `@State` must keep the first one.
+///
+
+
 ## Testing a data source
 
 A fake is only as good as the promise it copies. `MockTodoDao.observeAllTodos()` emits the whole list and emits again after every write, as a Room query does, and `observe_followsNewTodos` relies on that promise.
@@ -455,7 +490,7 @@ And under three iOS architectures:
 ## Limits
 
 - **Assertions aren't exhaustive.** Nothing forces a test to check every state change, as TCA's `TestStore` does. Comparing whole values after each step gets close.
-- **Unit tests don't cover the wiring.** `retain`, `LaunchedEffect` and the provided local on Android, and `@State`, `.task` and `.environment` on iOS, are covered by a boundary test, a preview or by running the app.
+- **Store tests don't cover the wiring.** `retain`, `LaunchedEffect` and the provided local on Android, and `@State`, `.task` and `.environment` on iOS, are covered by [a provider test](#providers). An inline mount, like the one in the example app, has nothing to test on its own: only an end-to-end test or running the app covers it.
 - **A fake can drift from the real data source.** Keep one test per promise the fake copies (see [Testing a data source](#testing-a-data-source)).
 - **Swift has no virtual time.** The DAO's latency is real in Swift tests, so each test that loads takes about a second. `waitUntil` works because the store, the test and the stream's values all resume on the main actor. A store that hops to another actor for long work needs the test to await that work directly.
 - **`runCurrent()` and `advanceUntilIdle()` are still experimental**, so the Kotlin test class opts in with `@OptIn(ExperimentalCoroutinesApi::class)`.

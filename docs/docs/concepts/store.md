@@ -114,6 +114,10 @@ There is nothing else to declare: `.environment(_:)` and `@Environment(TodoStore
 
 To mount the store select the most appropriate [store mount point](#store-mount-point). In the example the store is scoped to the navigation flow.
 
+!!! tip
+
+    **In a production app, use a provider**: the example mounts the store inline to show the three steps: create the store, run `observe()`, provide it. No lint rule or skill enforces that all three are there. In a production app, move them into a [provider](../in_depth/mount_points.md#as-a-provider), so the app, its previews and its tests all mount the store the same way.
+
 /// tab | Android Kotlin
 
 Mount it above `NavDisplay`, so every screen in the navigation flow can read it:
@@ -146,8 +150,6 @@ Mount it around `NavigationStack`, so every screen in the navigation flow can re
 
 SwiftUI can't build a `@State` value from `@Environment` in the same view, so the mount spans two views: `MainView` reads the data source from `AppDependency`, and `TodoNavigation` receives it in its initializer and owns the store. `@State` keeps the store for as long as `TodoNavigation` stays in the hierarchy, like `retain`. SwiftUI cancels the `.task` running `observe()` when the view goes away, like `LaunchedEffect`.
 ///
-
-The example writes the mount inline in the host. The same three steps can also move into a provider: see [Ways to mount stores](../in_depth/mount_points.md).
 
 ## Use the store
 

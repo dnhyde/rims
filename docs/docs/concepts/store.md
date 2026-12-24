@@ -32,6 +32,8 @@ Since the store is mounted at a specific depth in the component tree the store s
 
 Read it from the outside in: the app scope outlives every flow, a flow outlives its screens, and a screen outlives its components. Each scope also bounds the work started in it: on Android Compose cancels the `LaunchedEffect` that calls the store, and on iOS SwiftUI cancels the `.task` that awaits it.
 
+Observation follows the mount. A save that must finish doesn't: it belongs in a repository, which runs it outside the mount's scope (see [Work that must outlive the screen](actions.md#work-that-must-outlive-the-screen)).
+
 !!! tip
 
     Binding a store to a specific host's lifecycle forces developers to be explicit about which business logic is active while a given section of the app is in use.

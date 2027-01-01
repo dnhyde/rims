@@ -126,4 +126,4 @@ Where the provider sits in the tree sets the store's scope, exactly as with the 
 | Creating the store | `retain` runs its lambda once | Every `init` builds a store; `@State` keeps the first and drops the rest |
 | Host code that needs the store, under a provider | `LocalTodoStore.current` in the content lambda | A view inside the content, with `@Environment(TodoStore.self)` |
 
-The example app mounts inline: one store, one host. Extract a provider when the same mount is written in more than one place, such as the app and its previews, or when the mount needs its own gate. Either way the store has exactly one mount point ([rule 1](../concepts/rules.md)).
+The example app mounts inline: one store, one host. In a production app, extract a provider to group all the operations done inline at the same place. Either way the store has exactly one mount point ([rule 1](../concepts/rules.md)).

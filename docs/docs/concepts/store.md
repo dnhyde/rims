@@ -32,6 +32,8 @@ Since the store is mounted at a specific depth in the component tree the store s
 
 Read it from the outside in: the app scope outlives every flow, a flow outlives its screens, and a screen outlives its components. Each scope also bounds the work started in it: on Android Compose cancels the `LaunchedEffect` that calls the store, and on iOS SwiftUI cancels the `.task` that awaits it.
 
+Observation follows the mount. A save that must finish doesn't: it belongs in a repository, which runs it outside the mount's scope (see [Work that must outlive the screen](actions.md#work-that-must-outlive-the-screen)).
+
 !!! tip
 
     Binding a store to a specific host's lifecycle forces developers to be explicit about which business logic is active while a given section of the app is in use.
@@ -114,6 +116,10 @@ There is nothing else to declare: `.environment(_:)` and `@Environment(TodoStore
 
 To mount the store select the most appropriate [store mount point](#store-mount-point). In the example the store is scoped to the navigation flow.
 
+!!! tip
+
+    **In a production app, use a provider**: the example mounts the store inline to show the three steps: create the store, run `observe()`, provide it. No lint rule or skill enforces that all three are there. In a production app, move them into a [provider](../in_depth/mount_points.md#as-a-provider), so the app, its previews and its tests all mount the store the same way.
+
 /// tab | Android Kotlin
 
 Mount it above `NavDisplay`, so every screen in the navigation flow can read it:
@@ -146,8 +152,6 @@ Mount it around `NavigationStack`, so every screen in the navigation flow can re
 
 SwiftUI can't build a `@State` value from `@Environment` in the same view, so the mount spans two views: `MainView` reads the data source from `AppDependency`, and `TodoNavigation` receives it in its initializer and owns the store. `@State` keeps the store for as long as `TodoNavigation` stays in the hierarchy, like `retain`. SwiftUI cancels the `.task` running `observe()` when the view goes away, like `LaunchedEffect`.
 ///
-
-The example writes the mount inline in the host. The same three steps can also move into a provider: see [Ways to mount stores](../in_depth/mount_points.md).
 
 ## Use the store
 

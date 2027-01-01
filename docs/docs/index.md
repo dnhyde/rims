@@ -56,3 +56,7 @@ A similar architecture framework is [Uber RIBs](https://github.com/uber/ribs). R
 | Shared code ([Kotlin Multiplatform](https://kotlinlang.org/multiplatform/)) | One implementation of the logic | Kotlin running on iOS, consumed from Swift through bridges |
 | Composable presenters ([Circuit](https://slackhq.github.io/circuit/)) | Structure enforced by a framework; navigation, retained state and DI wiring included | Kotlin only, so the iOS app needs Kotlin Multiplatform or a different architecture |
 | Reactive Injected Mounted Stores (RIMS) | The same store shape on both platforms, no framework | Fewer guard rails; lifetimes are wired per platform, once, in the hosts |
+
+!!! note
+
+    **Rotation is not process death**: `retain` and `@State` keep a store only while the app's process is running. When the system kills the app in the background, the store and its state are gone, like a ViewModel's state that isn't in `SavedStateHandle`. When the user comes back, the mount creates a new store and `observe()` loads the data again. Persist what can't be reloaded, such as a draft (see **Persisted state** in the [cheat sheet](cheatsheet.md)).
